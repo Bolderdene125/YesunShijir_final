@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="mn" class="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Мэдээ | Есөн Шижир Инвест</title>
+  <script src="/js/theme.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/shared.css"/>
+  <style>
+    .article-hero{width:100%;aspect-ratio:16/6;border-radius:var(--radius-xl);overflow:hidden;background:var(--bg-container);margin-bottom:32px;}
+    .article-hero img{width:100%;height:100%;object-fit:cover;}
+    .article-hero-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--bg-container),var(--bg-low));}
+    .article-body{max-width:760px;}
+    .article-meta{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
+    .article-cat{font-size:11px;font-weight:700;font-family:var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--primary);}
+    .article-date{font-size:12px;color:var(--text-muted);font-family:var(--font-mono);}
+    .article-title{font-size:clamp(22px,3.5vw,36px);font-weight:800;font-family:var(--font-head);line-height:1.2;margin-bottom:20px;}
+    .article-content{font-size:16px;color:var(--text-sec);line-height:1.85;}
+    .article-content p{margin-bottom:18px;}
+    .article-content h2{font-size:20px;font-weight:700;margin:28px 0 12px;color:var(--text);}
+    .back-btn{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--text-muted);text-decoration:none;transition:color .15s;margin-bottom:24px;}
+    .back-btn:hover{color:var(--primary);}
+  </style>
+</head>
+<body>
+<div id="header-placeholder"></div>
+<main>
+  <div class="container section-pad">
+    <div class="breadcrumb">
+      <a href="/index.html" data-mn="Нүүр" data-en="Home">Нүүр</a><span>/</span>
+      <a href="/news/index.html" data-mn="Мэдээ мэдээлэл" data-en="News">Мэдээ мэдээлэл</a><span>/</span>
+      <span id="articleCatBreadcrumb">Мэдээ</span>
+    </div>
+
+    <a href="/news/index.html" class="back-btn">
+      <span class="material-symbols-outlined" style="font-size:18px">arrow_back</span>
+      <span data-mn="Буцах" data-en="Back">Буцах</span>
+    </a>
+
+    <!-- Hero зураг -->
+    <div class="article-hero" id="articleHero">
+      <div class="article-hero-placeholder">
+        <span class="material-symbols-outlined" style="font-size:56px;opacity:.2;color:var(--primary)">article</span>
+      </div>
+    </div>
+
+    <div class="article-body">
+      <div class="article-meta">
+        <span class="article-cat" id="articleCat">Мэдээ</span>
+        <span class="article-date" id="articleDate"></span>
+      </div>
+      <h1 class="article-title" id="articleTitle">Мэдээний гарчиг</h1>
+      <div class="article-content" id="articleContent">
+        <p>Мэдээний агуулга энд байна.</p>
+      </div>
+    </div>
+
+  </div>
+</main>
+<div id="footer-placeholder"></div>
+<script src="/js/lang.js"></script>
+<script src="/js/nav.js"></script>
+<script src="/js/fab.js"></script>
+<script>
+/*
+  Backend: Энэ template-г ашиглаж мэдээний хуудас үүсгэнэ.
+  URL: /news/{id}.html эсвэл /news/{slug}.html
+
+  Хуудас бүрт дараах мэдээллийг тохируулна:
+  - <title> tag-д мэдээний гарчиг
+  - #articleTitle-д гарчиг
+  - #articleDate-д огноо
+  - #articleCat, #articleCatBreadcrumb-д категори
+  - #articleHero-д зураг (img tag нэмнэ)
+  - #articleContent-д үндсэн текст (p, h2 tag-уудтай)
+
+  Эсвэл API-аас татаж динамик render хийж болно.
+*/
+</script>
+</body>
+</html>

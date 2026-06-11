@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="mn" class="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Салбар | Есөн Шижир Инвест</title>
+  <script src="/js/theme.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/shared.css"/>
+  <style>
+    .branch-list{display:flex;flex-direction:column;gap:12px;}
+    .branch-item{
+      display:flex;align-items:center;gap:0;
+      background:var(--bg-white);border:1px solid var(--border);
+      border-radius:var(--radius-xl);overflow:hidden;
+      border-left:4px solid transparent;
+      transition:border-color .2s,box-shadow .2s;
+    }
+    .branch-item:hover{border-left-color:var(--primary);box-shadow:var(--shadow-md);}
+    .branch-item.open-now{border-left-color:var(--primary);}
+
+    .branch-main{flex:1;padding:18px 20px;min-width:0;}
+    .branch-name{font-size:16px;font-weight:700;font-family:var(--font-head);margin-bottom:2px;}
+    .branch-nick{font-size:11px;font-weight:700;font-family:var(--font-mono);letter-spacing:.06em;color:var(--primary);margin-bottom:10px;}
+    .branch-rows{display:flex;flex-direction:column;gap:5px;}
+    .branch-row{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--text-muted);line-height:1.5;}
+    .branch-row .material-symbols-outlined{font-size:14px;flex-shrink:0;margin-top:1px;color:var(--primary);}
+    .open-badge{
+      display:inline-block;font-size:10px;font-weight:700;font-family:var(--font-mono);
+      padding:2px 8px;border-radius:99px;background:rgba(0,94,38,.1);color:var(--primary);
+      border:1px solid rgba(0,94,38,.2);margin-left:8px;vertical-align:middle;
+    }
+
+    .branch-actions{display:flex;flex-direction:column;gap:8px;padding:18px 18px 18px 8px;flex-shrink:0;}
+    .branch-btn{
+      display:flex;align-items:center;gap:6px;
+      padding:8px 14px;border-radius:var(--radius-md);
+      font-size:12px;font-weight:700;font-family:var(--font-head);
+      border:1.5px solid var(--border);background:transparent;
+      color:var(--text-sec);cursor:pointer;transition:all .15s;
+      white-space:nowrap;text-decoration:none;
+    }
+    .branch-btn:hover{border-color:var(--primary);color:var(--primary);background:var(--bg-low);}
+    .branch-btn .material-symbols-outlined{font-size:15px;}
+
+    /* Map preview — inline left of buttons */
+    .branch-map-inline{
+      width:160px;min-width:160px;height:100%;min-height:110px;
+      overflow:hidden;background:var(--bg-container);
+      border-right:1px solid var(--border);
+      flex-shrink:0;position:relative;
+    }
+    .branch-map-inline img{width:100%;height:100%;object-fit:cover;display:block;}
+    .branch-map-inline .map-placeholder{
+      width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+      background:linear-gradient(135deg,var(--bg-container),var(--bg-low));
+      color:var(--text-muted);flex-direction:column;gap:4px;
+    }
+    .branch-map-inline .material-symbols-outlined{font-size:28px;opacity:.3;}
+    .branch-map-placeholder-text{font-size:10px;font-family:'JetBrains Mono',monospace;opacity:.45;text-align:center;padding:0 8px;}
+  </style>
+</head>
+<body>
+<div id="header-placeholder"></div>
+<main>
+  <div class="container section-pad">
+    <div class="breadcrumb">
+      <a href="/index.html" data-mn="Нүүр" data-en="Home">Нүүр</a><span>/</span>
+      <span data-mn="Салбар" data-en="Branches">Салбар</span>
+    </div>
+    <div style="margin-bottom:36px;">
+      <span class="page-tag">Салбар</span>
+      <h1 class="page-title" data-mn="Салбаруудын байршил" data-en="Branch Locations">Салбаруудын байршил</h1>
+      <p class="page-desc" data-mn="Бид Улаанбаатар хотын дүүрэг бүрт салбартайгаар харилцагч танд ойр үйл ажиллагааг явуулж байна." data-en="We operate branches across Ulaanbaatar to serve you better.">Бид Улаанбаатар хотын дүүрэг бүрт салбартайгаар харилцагч танд ойр үйл ажиллагааг явуулж байна.</p>
+    </div>
+
+    <div class="branch-list" id="branchList"></div>
+  </div>
+</main>
+<div id="footer-placeholder"></div>
+<script src="/js/lang.js"></script>
+<script src="/js/nav.js"></script>
+<script src="/js/fab.js"></script>
+<script>
+/*
+  Backend: Салбарын зураг нэмэхдээ data-img attribute-д замыг тохируулна.
+  Газрын зургийн URL нэмэхдээ mapUrl field-д Google Maps линкийг оруулна.
+  Утасны дугаар дарахад tel: protocol ашиглана.
+*/
+const BRANCHES=[
+  {name:"Төв оффис",nick:"ТӨВ САЛБАР",hours:"Даваа-Баасан, 09:00-18:00",workdays:[1,2,3,4,5],
+   addr:"Улаанбаатар хот, Сүхбаатар дүүрэг, 2-р хороо, Twin Tower 1, 13 давхар /1-р сургуулийн баруун урд/",
+   phone:"7013-5353, 7753-5353",
+   lat:47.9157, lng:106.9225,
+   mapUrl:"https://maps.google.com/?q=47.9157,106.9225",
+   img:"/assets/branches/headquarters.jpg"},
+  {name:"Салбар-2",nameEn:"Branch 2",nick:"МОНГОЛ УЛСЫН ЦИРК",hours:"Даваа-Баасан, 09:00-18:00",workdays:[1,2,3,4,5],
+   addr:"Сүхбаатар дүүрэг, 3-р хороо, Усны гудамж-1, Үндэсний хөрөнгө оруулалтын байрны Б корпус",
+   phone:"9453-5353",mapUrl:"https://maps.google.com",img:"/assets/branches/branch-2.jpg"},
+  {name:"Салбар-5",nameEn:"Branch 5",nick:"ДАШВААНЖИЛ ОФФИС",hours:"Даваа-Баасан, 09:00-18:00",workdays:[1,2,3,4,5],
+   addr:"Баянгол дүүрэг, 20-р хороо, Москвагийн гудамж 40-1 тоот /Автобусны 5-р буудлын урд/",
+   phone:"9953-5353",mapUrl:"https://maps.google.com",img:"/assets/branches/branch-5.jpg"},
+  {name:"Салбар-6",nameEn:"Branch 6",nick:"ЯЛАЛТ ПЛАЗА",hours:"Даваа-Баасан, 09:00-18:00",workdays:[1,2,3,4,5],
+   addr:"Чингэлтэй дүүрэг, 5-р хороо, Ялалт плаза 5 давхар, 510 тоот /Нисдэг машин төвийн баруун талд/",
+   phone:"9553-5353",mapUrl:"https://maps.google.com",img:"/assets/branches/branch-6.jpg"},
+  {name:"Салбар-7",nameEn:"Branch 7",nick:"SAFE BUSINESS CENTER",hours:"Мягмар-Бямба, 09:00-18:00",workdays:[2,3,4,5,6],
+   addr:"Баянзүрх дүүрэг, 24-р хороо, Эрдэнэтолгой гудамж, Safe Business Center 2 давхар, 16 тоот /Да хүрээ орох замд/",
+   phone:"9430-5353",mapUrl:"https://maps.google.com",img:"/assets/branches/branch-7.jpg"},
+  {name:"Салбар-9",nameEn:"Branch 9",nick:"22-Р ТОВЧОО",hours:"Мягмар-Бямба, 09:00-18:00",workdays:[2,3,4,5,6],
+   addr:"Сонгинохайрхан дүүрэг, 32-р хороо, Авто худалдааны цогцолбор Автоком төвийн А блок 1 давхар, А106 тоот",
+   phone:"9513-5353",mapUrl:"https://maps.google.com",img:"/assets/branches/branch-9.jpg"},
+  {name:"Салбар-11",nameEn:"Branch 11",nick:"HORSE MOTORS АВТО ТӨВ",hours:"Даваа-Баасан, 09:00-18:00",workdays:[1,2,3,4,5],
+   addr:"Хан-Уул дүүрэг, 5-р хороо, Наадамчдын зам, Horse Motors авто худалдааны төв 3 давхар, 307 тоот",
+   phone:"9483-5353",mapUrl:"https://maps.google.com",img:"/assets/branches/branch-11.jpg"},
+  {name:"Салбар-13",nameEn:"Branch 13",nick:"ЗҮҮН 4 ЗАМ САЛБАР",hours:"Даваа-Баасан, 10:00-19:00",workdays:[1,2,3,4,5],
+   addr:"Баянзүрх дүүрэг, 15-р хороо, Kharkhorum plaza худалдааны төв 4 давхар, 404 тоот",
+   phone:"9401-5253",mapUrl:"https://maps.google.com",img:"/assets/branches/branch-13.jpg"},
+  {name:"Салбар-14",nameEn:"Branch 14",nick:"САКУРА ТӨВ",hours:"Даваа-Баасан, 09:00-18:00",workdays:[1,2,3,4,5],
+   addr:"Баянзүрх дүүрэг, 26-р хороо, Sakura цамхаг, 9 давхар, 904 тоот",
+   phone:"8953-5353",mapUrl:"https://maps.google.com",img:"/assets/branches/branch-14.jpg"},
+  {name:"Салбар-1",nameEn:"Branch 1 (Baganuur)",nick:"БАГАНУУР САЛБАР",hours:"Даваа-Баасан, 09:00-18:00",workdays:[1,2,3,4,5],
+   addr:"Багануур дүүрэг, 3-р хороо, Нацагдоржийн гудамж, ДОУН Төвийн 2 давхарт 55 тоот",
+   phone:"9473-5353",mapUrl:"https://maps.google.com",img:"/assets/branches/branch-1.jpg"},
+  {name:"Салбар-12",nameEn:"Branch 12 (Erdenet)",nick:"ЭРДЭНЭТ САЛБАР",hours:"Даваа-Баасан, 09:00-18:00",workdays:[1,2,3,4,5],
+   addr:"Орхон аймаг, Баян-Өндөр 5-р баг, Уртбулаг, Амгалан Оршихуй ордон 3 давхар, 302 тоот",
+   phone:"9444-5353",mapUrl:"https://maps.google.com",img:"/assets/branches/branch-12.jpg"},
+];
+
+function isOpen(b){
+  const now=new Date(); const day=now.getDay();
+  const h=now.getHours(); const m=now.getMinutes();
+  const [start,end]=(b.hours.split(', ')[1]||'').split('-').map(t=>{const[hh,mm]=t.split(':').map(Number);return hh*60+mm;});
+  const cur=h*60+m;
+  return b.workdays.includes(day) && cur>=start && cur<=end;
+}
+
+function getMapUrl(b) {
+  if (!b.lat || !b.lng) return '';
+  return `https://staticmap.openstreetmap.de/staticmap.php?center=${b.lat},${b.lng}&zoom=15&size=400x300&markers=${b.lat},${b.lng},red`;
+}
+
+function render(){
+  document.getElementById('branchList').innerHTML=BRANCHES.map((b,i)=>{
+    const mapImgUrl = getMapUrl(b);
+    return `
+    <div class="branch-item${isOpen(b)?' open-now':''} animate-in" style="animation-delay:${i*.04}s;min-height:120px;">
+      <!-- Map preview — зүүн тал -->
+      <div class="branch-map-inline">
+        ${mapImgUrl
+          ? `<a href="${b.mapUrl}" target="_blank" rel="noopener" style="display:block;height:100%;"><img src="${mapImgUrl}" alt="${b.name}" loading="lazy" style="width:100%;height:100%;object-fit:cover;"/></a>`
+          : `<div class="map-placeholder"><span class="material-symbols-outlined">location_on</span><span class="branch-map-placeholder-text">КООРДИНАТ НЭМЭГДЭХ</span></div>`
+        }
+      </div>
+      <!-- Мэдээлэл -->
+      <div class="branch-main">
+        <p class="branch-name">${(window.getCurrentLang&&window.getCurrentLang()==="en"&&b.nameEn)?b.nameEn:b.name}${isOpen(b)?'<span class="open-badge" data-mn="Нээлттэй" data-en="Open">Нээлттэй</span>':''}</p>
+        <p class="branch-nick">/ ${b.nick} /</p>
+        <div class="branch-rows">
+          <div class="branch-row"><span class="material-symbols-outlined">schedule</span>${(window.getCurrentLang&&window.getCurrentLang()==="en"&&b.hoursEn)?b.hoursEn:b.hours}</div>
+          <div class="branch-row"><span class="material-symbols-outlined">location_on</span>${(window.getCurrentLang&&window.getCurrentLang()==="en"&&b.addrEn)?b.addrEn:b.addr}</div>
+          <div class="branch-row"><span class="material-symbols-outlined">phone</span>${b.phone}</div>
+        </div>
+      </div>
+      <!-- Товчлуурууд -->
+      <div class="branch-actions">
+        <a class="branch-btn" href="${b.mapUrl}" target="_blank" rel="noopener">
+          <span class="material-symbols-outlined">map</span><span data-mn="Газрын зураг" data-en="Map">Газрын зураг</span>
+        </a>
+        <a class="branch-btn" href="tel:+976${b.phone.replace(/[^0-9]/g,'')}">
+          <span class="material-symbols-outlined">phone</span><span data-mn="Залгах" data-en="Call">Залгах</span>
+        </a>
+      </div>
+    </div>`;
+  }).join('');
+}
+render();
+
+// ── Branch URL param: show large map overlay ──────────────────
+(function() {
+  var branchParam = new URLSearchParams(window.location.search).get('branch');
+  if (!branchParam) return;
+
+  var found = BRANCHES.find(function(b) {
+    return b.img && b.img.includes(branchParam);
+  });
+  if (!found) return;
+
+  // Overlay
+  var ol = document.createElement('div');
+  ol.id = 'branchMapOverlay';
+  ol.style.cssText = 'position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;';
+
+  // Modal box
+  var box = document.createElement('div');
+  box.style.cssText = 'background:var(--bg-surface);border-radius:16px;width:min(860px,95vw);max-height:90vh;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.3);display:flex;flex-direction:column;';
+
+  // Header
+  var hdr = document.createElement('div');
+  hdr.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);flex-shrink:0;gap:12px;';
+  var hdrLeft = document.createElement('div');
+  var hdrTitle = document.createElement('p');
+  hdrTitle.style.cssText = 'font-size:16px;font-weight:800;font-family:var(--font-head);margin-bottom:2px;';
+  hdrTitle.textContent = found.name;
+  var hdrSub = document.createElement('p');
+  hdrSub.style.cssText = 'font-size:12px;color:var(--text-muted);';
+  hdrSub.textContent = found.addr;
+  hdrLeft.appendChild(hdrTitle);
+  hdrLeft.appendChild(hdrSub);
+  var closeBtn = document.createElement('button');
+  closeBtn.style.cssText = 'width:32px;height:32px;border-radius:50%;background:var(--bg-container);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-muted);flex-shrink:0;';
+  closeBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size:17px">close</span>';
+  closeBtn.addEventListener('click', function() { ol.remove(); });
+  hdr.appendChild(hdrLeft);
+  hdr.appendChild(closeBtn);
+
+  // Map frame
+  var mapFrame = document.createElement('div');
+  mapFrame.style.cssText = 'flex:1;min-height:400px;';
+  if (found.lat && found.lng) {
+    var iframe = document.createElement('iframe');
+    iframe.style.cssText = 'width:100%;height:100%;border:none;min-height:440px;';
+    iframe.src = 'https://www.openstreetmap.org/export/embed.html?bbox=' +
+      (found.lng - 0.01) + '%2C' + (found.lat - 0.008) + '%2C' +
+      (found.lng + 0.01) + '%2C' + (found.lat + 0.008) +
+      '&layer=mapnik&marker=' + found.lat + '%2C' + found.lng;
+    iframe.setAttribute('allowfullscreen', '');
+    mapFrame.appendChild(iframe);
+  } else {
+    var noMap = document.createElement('div');
+    noMap.style.cssText = 'display:flex;align-items:center;justify-content:center;height:440px;flex-direction:column;gap:12px;color:var(--text-muted);';
+    noMap.innerHTML = '<span class="material-symbols-outlined" style="font-size:48px;opacity:.3">location_off</span><p style="font-size:13px;font-family:var(--font-mono)">КООРДИНАТ НЭМЭГДЭХ БОЛНО</p>';
+    mapFrame.appendChild(noMap);
+  }
+
+  // Footer buttons
+  var footer = document.createElement('div');
+  footer.style.cssText = 'padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:10px;flex-shrink:0;flex-wrap:wrap;';
+  var mapBtn = document.createElement('a');
+  mapBtn.href = found.mapUrl || '#';
+  mapBtn.target = '_blank';
+  mapBtn.rel = 'noopener';
+  mapBtn.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:9px 20px;border-radius:99px;background:var(--primary);color:#fff;font-size:13px;font-weight:700;font-family:var(--font-head);text-decoration:none;';
+  mapBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size:16px">open_in_new</span>Google Maps-д нээх';
+  var callBtn = document.createElement('a');
+  callBtn.href = 'tel:+976' + found.phone.replace(/[^0-9]/g, '');
+  callBtn.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:9px 20px;border-radius:99px;border:1.5px solid var(--border);color:var(--text-sec);font-size:13px;font-weight:700;font-family:var(--font-head);text-decoration:none;';
+  callBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size:16px">phone</span>' + found.phone;
+  footer.appendChild(mapBtn);
+  footer.appendChild(callBtn);
+
+  box.appendChild(hdr);
+  box.appendChild(mapFrame);
+  box.appendChild(footer);
+  ol.appendChild(box);
+  ol.addEventListener('click', function(e) { if (e.target === ol) ol.remove(); });
+  document.body.appendChild(ol);
+
+  // Scroll to branch card
+  setTimeout(function() {
+    var items = document.querySelectorAll('.branch-item');
+    var idx = BRANCHES.findIndex(function(b) { return b.img && b.img.includes(branchParam); });
+    if (idx >= 0 && items[idx]) {
+      items[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      items[idx].style.borderLeftColor = 'var(--primary)';
+    }
+  }, 500);
+})();
+</script>

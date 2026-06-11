@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="mn" class="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Мэдээ | Есөн Шижир Инвест</title>
+  <script src="/js/theme.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/shared.css"/>
+  <style>
+    .article-wrap { max-width: 760px; margin: 0 auto; }
+    .article-hero {
+      width: 100%; aspect-ratio: 16/6; border-radius: var(--radius-xl);
+      overflow: hidden; background: var(--bg-container); margin-bottom: 32px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .article-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .article-hero-placeholder {
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, #001a08, #003d18);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .article-meta { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .article-cat {
+      font-size: 11px; font-weight: 700; font-family: var(--font-mono);
+      letter-spacing: .08em; text-transform: uppercase; color: var(--primary);
+      background: rgba(0,94,38,.08); padding: 3px 10px; border-radius: 99px;
+    }
+    html.dark .article-cat { background: rgba(60,185,23,.12); }
+    .article-date { font-size: 12px; color: var(--text-muted); font-family: var(--font-mono); }
+    .article-title {
+      font-size: clamp(22px, 3.5vw, 36px); font-weight: 800;
+      font-family: var(--font-head); line-height: 1.2; margin-bottom: 24px;
+    }
+    .article-content { font-size: 16px; color: var(--text-sec); line-height: 1.85; }
+    .article-content p { margin-bottom: 18px; }
+    .article-content h2 { font-size: 20px; font-weight: 700; margin: 28px 0 12px; color: var(--text); }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 14px; font-weight: 600; color: var(--text-muted);
+      text-decoration: none; transition: color .15s; margin-bottom: 28px;
+      font-family: var(--font-head);
+    }
+    .back-btn:hover { color: var(--primary); }
+    .related-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+    @media(max-width:768px) { .related-grid { grid-template-columns: 1fr; } }
+    .related-card {
+      background: var(--bg-white); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 16px; cursor: pointer;
+      transition: border-color .2s; text-decoration: none; color: inherit; display: block;
+    }
+    .related-card:hover { border-color: var(--primary); }
+    .related-cat { font-size: 10px; font-weight: 700; font-family: var(--font-mono); color: var(--primary); margin-bottom: 6px; }
+    .related-title { font-size: 14px; font-weight: 700; font-family: var(--font-head); line-height: 1.4; }
+  </style>
+</head>
+<body>
+<div id="header-placeholder"></div>
+<main>
+  <div class="container section-pad">
+    <div class="breadcrumb" id="breadcrumb">
+      <a href="/index.html" data-mn="Нүүр" data-en="Home">Нүүр</a><span>/</span>
+      <a href="/news/index.html" data-mn="Мэдээ мэдээлэл" data-en="News">Мэдээ мэдээлэл</a><span>/</span>
+      <span id="bcTitle">...</span>
+    </div>
+
+    <a href="/news/index.html" class="back-btn">
+      <span class="material-symbols-outlined" style="font-size:18px">arrow_back</span>
+      <span data-mn="Буцах" data-en="Back to News">Буцах</span>
+    </a>
+
+    <div class="article-wrap">
+      <!-- Hero -->
+      <div class="article-hero" id="articleHero">
+        <div class="article-hero-placeholder">
+          <span class="material-symbols-outlined" style="font-size:64px;opacity:.15;color:#fff">article</span>
+        </div>
+      </div>
+
+      <!-- Meta -->
+      <div class="article-meta">
+        <span class="article-cat" id="articleCat"></span>
+        <span class="article-date" id="articleDate"></span>
+      </div>
+
+      <!-- Title -->
+      <h1 class="article-title" id="articleTitle">...</h1>
+
+      <!-- Body -->
+      <div class="article-content" id="articleBody"></div>
+    </div>
+
+    <!-- Related articles -->
+    <div style="margin-top:56px; padding-top:40px; border-top:1px solid var(--border);">
+      <h2 style="font-size:18px;font-weight:800;font-family:var(--font-head);margin-bottom:20px"
+          data-mn="Бусад мэдээ" data-en="More News">Бусад мэдээ</h2>
+      <div class="related-grid" id="relatedGrid"></div>
+    </div>
+  </div>
+</main>
+<div id="footer-placeholder"></div>
+<script src="/js/lang.js"></script>
+<script src="/js/nav.js"></script>
+<script src="/js/fab.js"></script>
+<script>
+// ── Мэдээний жагсаалт — news/index.html-тэй ижил байна ──
+const ALL_NEWS = [
+  {id:1,cat:'breaking',
+   title:'Есөн Шижир Инвест шинэ салбараа нээлтэй боллоо',
+   titleEn:'Yesun Shijir Invest Opens New Branch',
+   date:'2026-05-20',img:null,
+   excerpt:'Байгууллага Улаанбаатар хотын шинэ дүүрэгт салбараа нээж, харилцагчдад үйлчилгээгээ улам ойртуулав.',
+   excerptEn:'The company opened a new branch in Ulaanbaatar, bringing services closer to customers.',
+   body:'<p>Есөн Шижир Инвест ББСБ нь Улаанбаатар хотын шинэ дүүрэгт салбараа нээлтэй болгоод байна. Энэхүү шинэ салбар нь харилцагчдад илүү ойр, хурдан, тохиромжтой санхүүгийн үйлчилгээ үзүүлэх зорилготой.</p><p>Шинэ салбар нь Даваа-Баасан 09:00-18:00 цагийн хооронд ажиллана. Харилцагчид зээлийн мэдүүлэг гаргах, итгэлцлийн гэрээ байгуулах болон бусад санхүүгийн үйлчилгээг авах боломжтой.</p>',
+   bodyEn:'<p>Yesun Shijir Invest NBFI has officially opened a new branch in a new district of Ulaanbaatar. This new branch aims to provide faster and more convenient financial services closer to our customers.</p><p>The new branch operates Monday through Friday, 09:00–18:00. Customers can submit loan applications, sign trust agreements, and access other financial services.</p>'},
+  {id:2,cat:'social',
+   title:'Нийгмийн хариуцлагын хүрээнд ногоон санаачилга',
+   titleEn:'Green Initiative Under Social Responsibility',
+   date:'2026-05-15',img:null,
+   excerpt:'Байгаль орчны тогтвортой байдлын төлөө байгууллагын манлайллын дор ногоон санаачилга хэрэгжиж байна.',
+   excerptEn:'A green initiative is being implemented for environmental sustainability.',
+   body:'<p>Байгаль орчны тогтвортой байдлыг хангах зорилгоор Есөн Шижир Инвест ББСБ нь мод тарих аяны хүрээнд нийт 500 гаруй мод тарив.</p><p>Энэхүү санаачилга нь "Хоггүй хот" болон "Мод тарих аян"-тай хавсарч хэрэгжсэн бөгөөд байгууллагын нийгмийн хариуцлагын бодлогын хүрээнд жил бүр зохион байгуулагддаг.</p>',
+   bodyEn:'<p>In an effort to promote environmental sustainability, Yesun Shijir Invest NBFI planted over 500 trees as part of a tree-planting campaign.</p><p>This initiative was implemented alongside the "Clean City" and "Plant a Tree" campaigns, organized annually as part of the company\'s corporate social responsibility policy.</p>'},
+  {id:3,cat:'advice',
+   title:'Зээл авахдаа анхаарах зүйлс: мэргэжилтний зөвлөгөө',
+   titleEn:'Things to Consider When Taking a Loan',
+   date:'2026-05-10',img:null,
+   excerpt:'Зээл авах үйл явцын талаарх мэргэжлийн зөвлөгөө болон практик мэдээлэл.',
+   excerptEn:'Professional advice and practical information about the loan process.',
+   body:'<p>Зээл авахаас өмнө дараах зүйлсийг анхаарах хэрэгтэй:</p><p><strong>1. Зээлийн хүүгийн хэмжээ</strong> — Жилийн хүүг сарын хүүтэй харьцуулж, нийт дарамтыг тооцоол.</p><p><strong>2. Эргэн төлөлтийн хуваарь</strong> — Сарын орлогынхоо 40%-иас хэтрэхгүй байхыг анхаар.</p><p><strong>3. Барьцааны шаардлага</strong> — Барьцааны хөрөнгийн үнэлгээ болон шаардлагыг урьдчилан мэд.</p>',
+   bodyEn:'<p>Before taking a loan, consider these key points:</p><p><strong>1. Interest Rate</strong> — Compare annual and monthly rates to understand the total cost.</p><p><strong>2. Repayment Schedule</strong> — Ensure monthly payments don\'t exceed 40% of your monthly income.</p><p><strong>3. Collateral Requirements</strong> — Know the collateral valuation and requirements in advance.</p>'},
+  {id:4,cat:'breaking',
+   title:'Есөн Шижир Инвест: 2025 оны санхүүгийн үр дүн',
+   titleEn:'Yesun Shijir Invest: 2025 Financial Results',
+   date:'2026-04-28',img:null,
+   excerpt:'2025 оны санхүүгийн жил амжилттай дуусгавар болж, цэвэр ашиг ₮14.2 тэрбумд хүрэв.',
+   excerptEn:'The 2025 financial year concluded with net profit reaching ₮14.2 billion.',
+   body:'<p>Есөн Шижир Инвест ББСБ нь 2025 онд нийт хөрөнгөө ₮95.8 тэрбумд хүргэж, цэвэр ашиг ₮14.2 тэрбум болгов.</p><p>Зээлийн багц ₮91.8 тэрбумд хүрсэн нь өмнөх оноос 18.8%-иар өссөн байна. Өөрийн хөрөнгийн өгөөж (ROE) 26.2% болж, салбарын дунджаас давсан.</p>',
+   bodyEn:'<p>Yesun Shijir Invest NBFI grew total assets to ₮95.8 billion in 2025, with net profit reaching ₮14.2 billion.</p><p>The loan portfolio reached ₮91.8 billion, an 18.8% increase year-on-year. Return on Equity (ROE) reached 26.2%, exceeding the industry average.</p>'},
+  {id:5,cat:'social',
+   title:'"Амьдрал бэлэглэе" аянд 9 дэх жилдээ нэгдэв',
+   titleEn:'Joined the "Gift of Life" Campaign for the 9th Year',
+   date:'2026-04-10',img:null,
+   excerpt:'"Амьдрал бэлэглэе" сайн үйлсийн аянд 9 дэх жилдээ нэгдэж, 3,000+ хүнд амьдрал бэлэглэсэн.',
+   excerptEn:'Joined the "Gift of Life" campaign for the 9th year, benefiting 3,000+ people.',
+   body:'<p>"Амьдрал бэлэглэе" сайн үйлсийн аянд 9 дэх жилдээ нэгдлээ. Манай хамт олон МББСБуудын Холбооноос зохион байгуулдаг энэ аянд идэвхтэй оролцож энэ жил нийт 3,000 гаруй хүнд амьдрал бэлэглэсэн.</p>',
+   bodyEn:'<p>We joined the "Gift of Life" charity campaign for the 9th consecutive year. Our team actively participated in this initiative organized by the Association of NBFIs, benefiting over 3,000 people this year.</p>'},
+  {id:6,cat:'advice',
+   title:'Итгэлцэл хуримтлал: хамгийн зөв сонголт',
+   titleEn:'Trust Savings: The Right Choice',
+   date:'2026-03-20',img:null,
+   excerpt:'Итгэлцэл хуримтлалын давуу талыг мэдэж, өөрийн мөнгийг аюулгүй, өгөөжтэй байлга.',
+   excerptEn:'Learn the advantages of trust savings and keep your money safe and profitable.',
+   body:'<p>Итгэлцэл хуримтлал нь таны мөнгийг найдвартай хадгалж, өндөр өгөөж олж авах боломжийг олгоно. Бидний итгэлцэл бүтээгдэхүүнүүд жилийн 16-21% хүртэлх өгөөжтэй.</p><p>Гурван төрлийн итгэлцэл бүтээгдэхүүн байдаг: Хүүхдийн боловсролын хуримтлал (16%), Зорилготой хуримтлал (18%), Үр шим өсгөх хугацаат хуримтлал (21%).</p>',
+   bodyEn:'<p>Trust savings allows you to safely store your money while earning high returns. Our trust products offer annual returns of 16-21%.</p><p>There are three trust products: Children\'s Education Savings (16%), Goal-Based Savings (18%), and Growth Time Savings (21%).</p>'},
+];
+
+const CATS_MN = {breaking:'Цаг үеийн мэдээ', social:'Нийгмийн хариуцлага', advice:'Заавар зөвлөмж'};
+const CATS_EN = {breaking:'Breaking News', social:'Social Responsibility', advice:'Advice'};
+
+function render() {
+  const params = new URLSearchParams(window.location.search);
+  const id = parseInt(params.get('id')) || 1;
+  const isEn = window.getCurrentLang && window.getCurrentLang() === 'en';
+
+  const article = ALL_NEWS.find(n => n.id === id) || ALL_NEWS[0];
+
+  // Title
+  const title = isEn && article.titleEn ? article.titleEn : article.title;
+  document.title = title + ' | Есөн Шижир Инвест';
+  document.getElementById('articleTitle').textContent = title;
+  document.getElementById('bcTitle').textContent = title.length > 40 ? title.slice(0,40)+'...' : title;
+
+  // Hero
+  if (article.img) {
+    document.getElementById('articleHero').innerHTML = `<img src="${article.img}" alt="${title}"/>`;
+  }
+
+  // Meta
+  const catLabel = isEn ? (CATS_EN[article.cat]||article.cat) : (CATS_MN[article.cat]||article.cat);
+  document.getElementById('articleCat').textContent = catLabel;
+  document.getElementById('articleDate').textContent = article.date;
+
+  // Body
+  const body = isEn && article.bodyEn ? article.bodyEn : article.body;
+  document.getElementById('articleBody').innerHTML = body;
+
+  // Related — other 3 articles
+  const related = ALL_NEWS.filter(n => n.id !== id).slice(0, 3);
+  document.getElementById('relatedGrid').innerHTML = related.map(n => {
+    const t = isEn && n.titleEn ? n.titleEn : n.title;
+    const c = isEn ? (CATS_EN[n.cat]||n.cat) : (CATS_MN[n.cat]||n.cat);
+    return `<a class="related-card" href="/news/article.html?id=${n.id}">
+      <p class="related-cat">${c}</p>
+      <p class="related-title">${t}</p>
+    </a>`;
+  }).join('');
+}
+
+// Re-render when language changes
+document.addEventListener('DOMContentLoaded', function() {
+  render();
+  // Watch for lang changes
+  const origSet = window.setLanguage;
+  window.setLanguage = function(l) {
+    if (origSet) origSet(l);
+    render();
+  };
+});
+</script>
+</body>
+</html>

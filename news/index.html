@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="mn" class="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Мэдээ мэдээлэл | Есөн Шижир Инвест</title>
+  <script src="/js/theme.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/shared.css"/>
+  <style>
+    .news-tabs { display:flex; gap:4px; margin-bottom:32px; flex-wrap:wrap; }
+    .news-tab {
+      padding:10px 22px; border-radius:99px; font-size:14px; font-weight:700;
+      font-family:var(--font-head); border:1.5px solid var(--border);
+      background:transparent; color:var(--text-muted); cursor:pointer; transition:all .15s;
+    }
+    .news-tab.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+    html.dark .news-tab.active { color:#000; }
+    .news-tab:hover:not(.active) { border-color:var(--primary); color:var(--primary); }
+
+    .news-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+    @media(max-width:1024px){.news-grid{grid-template-columns:repeat(2,1fr);}}
+    @media(max-width:640px){.news-grid{grid-template-columns:1fr;}}
+
+    .news-card {
+      background:var(--bg-white); border:1px solid var(--border);
+      border-radius:var(--radius-xl); overflow:hidden;
+      transition:border-color .2s, box-shadow .2s, transform .2s;
+      cursor:pointer; display:flex; flex-direction:column;
+    }
+    .news-card:hover { border-color:var(--primary); box-shadow:var(--shadow-lg); transform:translateY(-4px); }
+    .news-card-img {
+      width:100%; aspect-ratio:16/9; overflow:hidden;
+      background:var(--bg-container); flex-shrink:0;
+    }
+    .news-card-img img { width:100%; height:100%; object-fit:cover; transition:transform .3s; }
+    .news-card:hover .news-card-img img { transform:scale(1.04); }
+    .news-card-body { padding:20px; flex:1; display:flex; flex-direction:column; }
+    .news-card-cat {
+      font-size:11px; font-weight:700; font-family:var(--font-mono);
+      letter-spacing:.08em; text-transform:uppercase;
+      color:var(--primary); margin-bottom:8px;
+    }
+    .news-card-title { font-size:16px; font-weight:700; font-family:var(--font-head); line-height:1.45; margin-bottom:10px; flex:1; }
+    .news-card-date  { font-size:12px; color:var(--text-muted); font-family:var(--font-mono); margin-bottom:14px; }
+    .news-card-link  { display:inline-flex; align-items:center; gap:6px; font-size:14px; font-weight:700; color:var(--primary); transition:gap .15s; }
+    .news-card:hover .news-card-link { gap:10px; }
+
+    /* Loading skeleton */
+    .skeleton { background:var(--bg-container); border-radius:4px; animation:shimmer 1.5s infinite; }
+    @keyframes shimmer { 0%,100%{opacity:.6} 50%{opacity:1} }
+
+    /* Pagination */
+    .pagination { display:flex; gap:8px; justify-content:center; margin-top:40px; }
+    .page-btn {
+      width:40px; height:40px; border-radius:var(--radius-md);
+      border:1.5px solid var(--border); background:var(--bg-white);
+      font-size:14px; font-weight:700; color:var(--text-muted); cursor:pointer;
+      display:flex; align-items:center; justify-content:center; transition:all .15s;
+    }
+    .page-btn.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+    html.dark .page-btn.active { color:#000; }
+    .page-btn:hover:not(.active) { border-color:var(--primary); color:var(--primary); }
+    .page-btn:disabled { opacity:.4; cursor:not-allowed; }
+
+    .empty-state { text-align:center; padding:80px 20px; color:var(--text-muted); }
+    .empty-state .material-symbols-outlined { font-size:56px; opacity:.3; display:block; margin-bottom:12px; }
+  </style>
+</head>
+<body>
+<div id="header-placeholder"></div>
+<main>
+  <div class="container section-pad">
+    <div class="breadcrumb">
+      <a href="/index.html" data-mn="Нүүр" data-en="Home">Нүүр</a><span>/</span>
+      <span data-mn="Мэдээ мэдээлэл" data-en="News">Мэдээ мэдээлэл</span>
+    </div>
+    <div style="margin-bottom:32px">
+      <span class="page-tag">Мэдээ мэдээлэл</span>
+      <h1 class="page-title" data-mn="Мэдээ мэдээлэл" data-en="News & Updates">Мэдээ мэдээлэл</h1>
+    </div>
+
+    <!-- Category tabs -->
+    <div class="news-tabs">
+      <button class="news-tab active" onclick="loadNews('all')"      data-mn="Бүгд"                data-en="All">Бүгд</button>
+      <button class="news-tab"        onclick="loadNews('breaking')" data-mn="Цаг үеийн мэдээ"    data-en="Breaking News">Цаг үеийн мэдээ</button>
+      <button class="news-tab"        onclick="loadNews('social')"   data-mn="Нийгмийн хариуцлага" data-en="Social Responsibility">Нийгмийн хариуцлага</button>
+      <button class="news-tab"        onclick="loadNews('advice')"   data-mn="Заавар зөвлөмж"     data-en="Advice">Заавар зөвлөмж</button>
+    </div>
+
+    <!-- News grid -->
+    <div class="news-grid" id="newsGrid"></div>
+
+    <!-- Pagination -->
+    <div class="pagination" id="pagination"></div>
+  </div>
+</main>
+<div id="footer-placeholder"></div>
+<script src="/js/lang.js"></script>
+<script src="/js/nav.js"></script>
+<script src="/js/fab.js"></script>
+<script>
+/*
+  Backend integration guide:
+  Replace MOCK_NEWS with a real fetch:
+    const res = await fetch(`/api/news?cat=${cat}&page=${page}&limit=${PER_PAGE}`);
+    const data = await res.json();
+    // data = { items: [...], total: N }
+*/
+
+const CATEGORIES_MN = { breaking:'Цаг үеийн мэдээ', social:'Нийгмийн хариуцлага', advice:'Заавар зөвлөмж' };
+const CATEGORIES_EN = { breaking:'Breaking News', social:'Social Responsibility', advice:'Advice' };
+function getCatLabel(cat) {
+  const isEn = window.getCurrentLang && window.getCurrentLang() === 'en';
+  return (isEn ? CATEGORIES_EN : CATEGORIES_MN)[cat] || cat;
+}
+
+// Mock data — backend replaces this
+const MOCK_NEWS = [
+  {id:1,cat:'breaking',
+   title:'Есөн Шижир Инвест шинэ салбараа нээлтэй боллоо',
+   titleEn:'Yesun Shijir Invest Opens New Branch',
+   date:'2026-05-20',
+   img:null,
+   excerpt:'Байгууллага Улаанбаатар хотын шинэ дүүрэгт салбараа нээж, харилцагчдад үйлчилгээгээ улам ойртуулав.',
+   excerptEn:'The company opened a new branch in Ulaanbaatar, bringing services closer to customers.',
+   body:'Есөн Шижир Инвест ББСБ нь Улаанбаатар хотын шинэ дүүрэгт салбараа нээлтэй болгоод байна. Энэхүү шинэ салбар нь харилцагчдад илүү ойр, хурдан, тохиромжтой санхүүгийн үйлчилгээ үзүүлэх зорилготой.',
+   bodyEn:'Yesun Shijir Invest NBFI has officially opened a new branch in a new district of Ulaanbaatar. This new branch aims to provide faster and more convenient financial services closer to our customers.'},
+  {id:2,cat:'social',
+   title:'Нийгмийн хариуцлагын хүрээнд ногоон санаачилга',
+   titleEn:'Green Initiative Under Social Responsibility',
+   date:'2026-05-15',img:null,
+   excerpt:'Байгаль орчны тогтвортой байдлын төлөө байгууллагын манлайллын дор ногоон санаачилга хэрэгжиж байна.',
+   excerptEn:'A green initiative is being implemented under the leadership of the organization for environmental sustainability.',
+   body:'Байгаль орчны тогтвортой байдлыг хангах зорилгоор Есөн Шижир Инвест ББСБ нь мод тарих аяны хүрээнд нийт 500 гаруй мод тарив.',
+   bodyEn:'In an effort to promote environmental sustainability, Yesun Shijir Invest NBFI planted over 500 trees as part of a tree-planting campaign.'},
+  {id:3,cat:'advice',
+   title:'Зээл авахдаа анхаарах зүйлс: мэргэжилтний зөвлөгөө',
+   titleEn:'Things to Consider When Taking a Loan: Expert Advice',
+   date:'2026-05-10',img:null,
+   excerpt:'Зээл авах үйл явцын талаарх мэргэжлийн зөвлөгөө болон практик мэдээлэл.',
+   excerptEn:'Professional advice and practical information about the loan process.',
+   body:'Зээл авахаас өмнө дараах зүйлсийг анхаарах хэрэгтэй: 1) Зээлийн хүүгийн хэмжээ, 2) Эргэн төлөлтийн хуваарь, 3) Барьцааны шаардлага.',
+   bodyEn:'Before taking a loan, consider these key points: 1) Interest rate, 2) Repayment schedule, 3) Collateral requirements.'},
+  {id:4,cat:'breaking',
+   title:'Есөн Шижир Инвест: 2025 оны санхүүгийн үр дүн',
+   titleEn:'Yesun Shijir Invest: 2025 Financial Results',
+   date:'2026-04-28',img:null,
+   excerpt:'2025 оны санхүүгийн жил амжилттай дуусгавар болж, цэвэр ашиг ₮14.2 тэрбумд хүрэв.',
+   excerptEn:'The 2025 financial year concluded successfully with net profit reaching ₮14.2 billion.',
+   body:'Есөн Шижир Инвест ББСБ нь 2025 онд нийт хөрөнгөө ₮95.8 тэрбумд хүргэж, цэвэр ашиг ₮14.2 тэрбум болгов. Зээлийн багц ₮91.8 тэрбумд хүрсэн нь өмнөх оноос 18.8%-иар өссөн байна.',
+   bodyEn:'Yesun Shijir Invest NBFI grew total assets to ₮95.8 billion in 2025, with net profit reaching ₮14.2 billion. The loan portfolio reached ₮91.8 billion, an 18.8% increase year-on-year.'},
+  {id:5,cat:'social',
+   title:'"Амьдрал бэлэглэе" аянд 9 дэх жилдээ нэгдэв',
+   titleEn:'Joined the "Gift of Life" Campaign for the 9th Year',
+   date:'2026-04-10',img:null,
+   excerpt:'"Амьдрал бэлэглэе" сайн үйлсийн аянд 9 дэх жилдээ нэгдэж, нийт 3,000 гаруй хүнд амьдрал бэлэглэсэн.',
+   excerptEn:'Joined the "Gift of Life" charity campaign for the 9th consecutive year, benefiting over 3,000 people.',
+   body:'"Амьдрал бэлэглэе" сайн үйлсийн аянд 9 дэх жилдээ нэгдлээ. Манай хамт олон МББСБуудын Холбооноос зохион байгуулдаг энэ аянд идэвхтэй оролцож энэ жил нийт 3,000 гаруй хүнд амьдрал бэлэглэсэн.',
+   bodyEn:'We joined the "Gift of Life" charity campaign for the 9th consecutive year. Our team actively participated in this initiative organized by the Association of NBFIs, benefiting over 3,000 people this year.'},
+  {id:6,cat:'advice',
+   title:'Итгэлцэл хуримтлал: хамгийн зөв сонголт',
+   titleEn:'Trust Savings: The Right Choice',
+   date:'2026-03-20',img:null,
+   excerpt:'Итгэлцэл хуримтлалын давуу талыг мэдэж, өөрийн мөнгийг аюулгүй, өгөөжтэй байлга.',
+   excerptEn:'Learn the advantages of trust savings and keep your money safe and profitable.',
+   body:'Итгэлцэл хуримтлал нь таны мөнгийг найдвартай хадгалж, өндөр өгөөж олж авах боломжийг олгоно. Бидний итгэлцэл бүтээгдэхүүнүүд жилийн 16-21% хүртэлх өгөөжтэй.',
+   bodyEn:'Trust savings allows you to safely store your money while earning high returns. Our trust products offer annual returns of 16-21%.'},
+];
+
+const PER_PAGE = 9;
+let currentCat = 'all';
+let currentPage = 1;
+
+function getFiltered(cat) {
+  return cat === 'all' ? MOCK_NEWS : MOCK_NEWS.filter(n => n.cat === cat);
+}
+
+function renderNews(items) {
+  const grid = document.getElementById('newsGrid');
+  if (!items.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <span class="material-symbols-outlined">article</span>
+      <p>Мэдээ олдсонгүй</p>
+    </div>`;
+    return;
+  }
+  const isEn = window.getCurrentLang && window.getCurrentLang() === 'en';
+  grid.innerHTML = items.map(n => `
+    <a class="news-card animate-in" href="/news/article.html?id=${n.id}" style="text-decoration:none;color:inherit;">
+      <div class="news-card-img">
+        ${n.img
+          ? `<img src="${n.img}" alt="${isEn&&n.titleEn?n.titleEn:n.title}"/>`
+          : `<div style="width:100%;height:100%;background:linear-gradient(135deg,var(--bg-container),var(--bg-low));display:flex;align-items:center;justify-content:center"><span class="material-symbols-outlined" style="font-size:40px;opacity:.25;color:var(--primary)">article</span></div>`}
+      </div>
+      <div class="news-card-body">
+        <p class="news-card-cat">${getCatLabel(n.cat)}</p>
+        <h3 class="news-card-title">${isEn&&n.titleEn?n.titleEn:n.title}</h3>
+        <p class="news-card-date">${n.date}</p>
+        <p style="font-size:13px;color:var(--text-muted);line-height:1.6;margin-bottom:14px">${isEn&&n.excerptEn?n.excerptEn:n.excerpt}</p>
+        <span class="news-card-link">
+          <span data-mn="Дэлгэрэнгүй" data-en="Read more">Дэлгэрэнгүй</span>
+          <span class="material-symbols-outlined" style="font-size:16px">arrow_forward</span>
+        </span>
+      </div>
+    </a>
+  `).join('');
+}
+
+function renderPagination(total) {
+  const totalPages = Math.ceil(total / PER_PAGE);
+  if (totalPages <= 1) { document.getElementById('pagination').innerHTML=''; return; }
+  let h = `<button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}><span class="material-symbols-outlined" style="font-size:16px">chevron_left</span></button>`;
+  for (let i=1; i<=totalPages; i++) {
+    h += `<button class="page-btn ${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`;
+  }
+  h += `<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===totalPages?'disabled':''}><span class="material-symbols-outlined" style="font-size:16px">chevron_right</span></button>`;
+  document.getElementById('pagination').innerHTML = h;
+}
+
+function goPage(p) {
+  const filtered = getFiltered(currentCat);
+  if (p<1||p>Math.ceil(filtered.length/PER_PAGE)) return;
+  currentPage = p;
+  const slice = filtered.slice((p-1)*PER_PAGE, p*PER_PAGE);
+  renderNews(slice);
+  renderPagination(filtered.length);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function loadNews(cat) {
+  currentCat = cat;
+  currentPage = 1;
+  document.querySelectorAll('.news-tab').forEach((t,i)=>{
+    t.classList.toggle('active',['all','breaking','social','advice'][i]===cat);
+  });
+  const filtered = getFiltered(cat);
+  renderNews(filtered.slice(0, PER_PAGE));
+  renderPagination(filtered.length);
+}
+
+// Init — check URL param
+const urlCat = new URLSearchParams(window.location.search).get('cat') || 'all';
+loadNews(urlCat);
+</script>
+</body>
+</html>
